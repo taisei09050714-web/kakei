@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="家計管理">
+<meta name="theme-color" content="#1a1a2e">
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%231a1a2e'/><text x='90' y='115' font-size='90' text-anchor='middle' fill='%23f4d03f'>💰</text></svg>">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>💰</text></svg>">
+<title>家計管理 - 汎用版</title>
+<style>
+:root {
+  --bg: #1a1a2e;
+  --bg-card: #232342;
+  --bg-soft: #2a2a4a;
+  --accent: #f4d03f;
+  --accent-soft: #f4d03f33;
+  --green: #27ae60;
+  --red: #e74c3c;
+  --blue: #3498db;
+  --purple: #9b59b6;
+  --text: #ecf0f1;
+  --text-soft: #95a5a6;
+  --border: #393960;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "ヒラギノ角ゴシック", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.container {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 16px 16px 100px;
+}
+
+.header {
+  text-align: center;
+  padding: 12px 0 20px;
+}
+.header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.header .subtitle {
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-top: 4px;
+}
+
+/* バナー */
+.install-banner {
+  background: linear-gradient(135deg, var(--accent) 0%, #f39c12 100%);
+  color: #1a1a2e;
+  padding: 12px 16px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.install-banner.hidden { display: none; }
+.install-banner .close { background: none; border: none; font-size: 18px; cursor: pointer; padding: 0 4px; color: #1a1a2e;}
+
+/* サマリーカード */
+.summary {
+  background: linear-gradient(135deg, var(--bg-card) 0%, #2d2d5a 100%);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.summary-label {
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.summary-balance {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+.summary-stat {
+  flex: 1;
+  background: var(--bg-soft);
+  padding: 12px;
+  border-radius: 12px;
+}
+.summary-stat .label {
+  font-size: 11px;
+  color: var(--text-soft);
+  margin-bottom: 4px;
+}
+.summary-stat .value {
+  font-size: 16px;
+  font-weight: 700;
+}
+.value.income { color: var(--green); }
+.value.expense { color: var(--red); }
+
+/* 進捗バー */
+.progress-section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+}
+.progress-bar {
+  height: 8px;
+  background: var(--bg-soft);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--accent));
+  transition: width 0.5s ease;
+  border-radius: 4px;
+}
+.progress-fill.warning { background: linear-gradient(90deg, var(--accent), var(--red)); }
+.progress-fill.danger { background: var(--red); }
+
+/* タブ画面 */
+.tab-content { display: none; animation: fadeIn 0.25s ease; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px);} to { opacity:1; transform: none;}}
+
+/* カード */
+.card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-title .icon { font-size: 18px; }
+
+/* フォーム */
+.form-group {
+  margin-bottom: 12px;
+}
+.form-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+}
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 16px;
+  font-family: inherit;
+}
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.form-row {
+  display: flex;
+  gap: 8px;
+}
+.form-row .form-group { flex: 1; }
+
+/* ボタン */
+.btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent);
+  color: #1a1a2e;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.2s;
+  font-family: inherit;
+}
+.btn:active { transform: scale(0.97); opacity: 0.9; }
+.btn-secondary {
+  background: var(--bg-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-danger { background: var(--red); color: white; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row .btn { flex: 1; }
+
+/* 履歴 */
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: var(--bg-soft);
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+.history-info { flex: 1; }
+.history-category {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.history-meta {
+  font-size: 11px;
+  color: var(--text-soft);
+}
+.history-amount {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--red);
+}
+.history-amount.income { color: var(--green); }
+.history-delete {
+  background: none;
+  border: none;
+  color: var(--text-soft);
+  font-size: 16px;
+  padding: 4px 8px;
+  margin-left: 6px;
+  cursor: pointer;
+}
+.empty {
+  text-align: center;
+  padding: 30px 12px;
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+/* カテゴリチップ */
+.category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.chip {
+  padding: 6px 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chip.active {
+  background: var(--accent);
+  color: #1a1a2e;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+/* カテゴリ分析 */
+.category-bar {
+  margin-bottom: 10px;
+}
+.category-bar-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.category-bar-bg {
+  height: 6px;
+  background: var(--bg-soft);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.category-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+}
+
+/* 支払いカレンダー */
+.payment-card {
+  display: flex;
+  align-items: center;
+  padding: 14px;
+  background: var(--bg-soft);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  border-left: 4px solid var(--accent);
+}
+.payment-card.upcoming { border-left-color: var(--red); }
+.payment-card.past { opacity: 0.5; }
+.payment-date {
+  font-size: 22px;
+  font-weight: 800;
+  margin-right: 14px;
+  min-width: 50px;
+  text-align: center;
+  color: var(--accent);
+}
+.payment-info { flex: 1; }
+.payment-name { font-size: 14px; font-weight: 600; }
+.payment-due { font-size: 11px; color: var(--text-soft); margin-top: 2px;}
+
+/* 下部ナビ */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text-soft);
+  padding: 8px 4px;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: color 0.2s;
+}
+.nav-btn .icon { font-size: 20px; }
+.nav-btn .label { font-size: 10px; font-weight: 600; }
+.nav-btn.active { color: var(--accent); }
+
+/* トースト */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: #1a1a2e;
+  padding: 10px 20px;
+  border-radius: 22px;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 200;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+
+/* インストールガイド モーダル */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 300;
+}
+.modal.show { display: flex; }
+.modal-body {
+  background: var(--bg-card);
+  border-radius: 18px;
+  padding: 22px;
+  max-width: 400px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal-body h2 {
+  font-size: 18px;
+  margin-bottom: 14px;
+  color: var(--accent);
+}
+.step-list { list-style: none; counter-reset: step;}
+.step-list li {
+  counter-increment: step;
+  position: relative;
+  padding: 10px 0 10px 38px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.step-list li:last-child { border-bottom: none; }
+.step-list li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 26px;
+  height: 26px;
+  background: var(--accent);
+  color: #1a1a2e;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <h1>💰 家計管理</h1>
+    <div class="subtitle">汎用版 / Universal Edition</div>
+  </header>
+
+  <!-- ホーム画面追加バナー -->
+  <div id="installBanner" class="install-banner">
+    <span>📱 ホーム画面に追加して、アプリのように使う</span>
+    <button class="close" onclick="event.stopPropagation(); hideBanner();">×</button>
+  </div>
+
+  <!-- サマリー -->
+  <div class="summary">
+    <div class="summary-label">現在の口座残高</div>
+    <div class="summary-balance" id="currentBalance">¥0</div>
+    <div class="summary-row">
+      <div class="summary-stat">
+        <div class="label">今月収入</div>
+        <div class="value income" id="monthIncome">¥0</div>
+      </div>
+      <div class="summary-stat">
+        <div class="label">今月支出</div>
+        <div class="value expense" id="monthExpense">¥0</div>
+      </div>
+    </div>
+    <div class="progress-section">
+      <div class="progress-label">
+        <span>今月の支出 / 予算</span>
+        <span id="budgetPercent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="budgetBar" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ホームタブ -->
+  <div id="tab-home" class="tab-content active">
+    <div class="card">
+      <div class="card-title"><span class="icon">⚡</span>クイック入力</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>金額</label>
+          <input type="number" id="quickAmount" placeholder="0" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label>カテゴリ</label>
+          <select id="quickCategory">
+            <option value="食費">🍱 食費</option>
+            <option value="日用品">🧴 日用品</option>
+            <option value="交通費">🚃 交通費</option>
+            <option value="娯楽">🎮 娯楽</option>
+            <option value="衣服">👕 衣服</option>
+            <option value="医療">💊 医療</option>
+            <option value="その他">📦 その他</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="quickAdd()">支出を記録</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span>最近の記録</div>
+      <div id="recentList"></div>
+    </div>
+  </div>
+
+  <!-- 記録タブ -->
+  <div id="tab-record" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span class="icon">✏️</span>詳細記録</div>
+      <div class="form-group">
+        <label>日付</label>
+        <input type="date" id="recordDate">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>種別</label>
+          <select id="recordType">
+            <option value="expense">💸 支出</option>
+            <option value="income">💵 収入</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>金額</label>
+          <input type="number" id="recordAmount" placeholder="0" inputmode="numeric">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>カテゴリ</label>
+        <select id="recordCategory">
+          <option value="食費">🍱 食費</option>
+          <option value="日用品">🧴 日用品</option>
+          <option value="交通費">🚃 交通費</option>
+          <option value="娯楽">🎮 娯楽</option>
+          <option value="衣服">👕 衣服</option>
+          <option value="医療">💊 医療</option>
+          <option value="家賃">🏠 家賃</option>
+          <option value="光熱費">💡 光熱費</option>
+          <option value="通信費">📱 通信費</option>
+          <option value="貯金">🐷 貯金</option>
+          <option value="給与">💰 給与</option>
+          <option value="その他">📦 その他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>メモ（任意）</label>
+        <input type="text" id="recordMemo" placeholder="例：コンビニ">
+      </div>
+      <button class="btn" onclick="addRecord()">記録する</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📜</span>すべての履歴</div>
+      <div id="fullList"></div>
+    </div>
+  </div>
+
+  <!-- 分析タブ -->
+  <div id="tab-analysis" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span>カテゴリ別支出（今月）</div>
+      <div id="categoryAnalysis"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📈</span>月別推移（過去6ヶ月）</div>
+      <div id="monthlyTrend"></div>
+    </div>
+  </div>
+
+  <!-- 支払いタブ -->
+  <div id="tab-payment" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span class="icon">💳</span>クレカ支払い予定</div>
+      <div style="font-size: 11px; color: var(--text-soft); margin-bottom: 10px;">
+        ※前月利用分が当月の支払日に引き落とされます
+      </div>
+      <div id="paymentSchedule"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">➕</span>カードを追加</div>
+      <div class="form-group">
+        <label>カード名</label>
+        <input type="text" id="newCardName" placeholder="例：楽天カード">
+      </div>
+      <div class="form-group">
+        <label>毎月の支払日</label>
+        <input type="number" id="newCardDay" placeholder="1〜31" min="1" max="31" inputmode="numeric">
+      </div>
+      <button class="btn" onclick="addCard()">カードを追加</button>
+    </div>
+  </div>
+
+  <!-- 設定タブ -->
+  <div id="tab-settings" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span class="icon">⚙️</span>基本設定</div>
+      <div class="form-group">
+        <label>月収入（円）</label>
+        <input type="number" id="settingIncome" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label>口座残高（円）</label>
+        <input type="number" id="settingBalance" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label>固定費（家賃など）（円）</label>
+        <input type="number" id="settingFixedCost" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label>月予算（支出上限）（円）</label>
+        <input type="number" id="settingBudget" inputmode="numeric">
+      </div>
+      <button class="btn" onclick="saveSettings()">設定を保存</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">💾</span>データ管理</div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="exportData()">エクスポート</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">インポート</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-danger" style="margin-top: 8px;" onclick="resetData()">全データリセット</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📱</span>アプリとして使う</div>
+      <button class="btn" onclick="showInstallGuide()">ホーム画面に追加する方法</button>
+    </div>
+  </div>
+</div>
+
+<!-- 下部ナビ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('home', this)">
+    <span class="icon">🏠</span><span class="label">ホーム</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('record', this)">
+    <span class="icon">✏️</span><span class="label">記録</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('analysis', this)">
+    <span class="icon">📊</span><span class="label">分析</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('payment', this)">
+    <span class="icon">💳</span><span class="label">支払い</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('settings', this)">
+    <span class="icon">⚙️</span><span class="label">設定</span>
+  </button>
+</nav>
+
+<!-- トースト -->
+<div id="toast" class="toast"></div>
+
+<!-- ホーム画面追加ガイド -->
+<div id="installModal" class="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-body">
+    <h2>📱 ホーム画面に追加</h2>
+    <div id="guideContent"></div>
+    <button class="btn" style="margin-top: 14px;" onclick="closeModal()">閉じる</button>
+  </div>
+</div>
+
+<script>
+// ===== 汎用版初期データ（空） =====
+const DEFAULT_SETTINGS = {
+  income: 0,
+  balance: 0,
+  fixedCost: 0,
+  budget: 0
+};
+
+// ===== 状態管理 =====
+let state = {
+  settings: { ...DEFAULT_SETTINGS },
+  records: [],
+  cards: [],
+  installed: false
+};
+
+// ===== ストレージ =====
+function save() {
+  try {
+    localStorage.setItem('kakei_universal_v2', JSON.stringify(state));
+  } catch (e) { console.error(e); }
+}
+function load() {
+  try {
+    const data = localStorage.getItem('kakei_universal_v2');
+    if (data) {
+      const parsed = JSON.parse(data);
+      state = { ...state, ...parsed };
+      state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+      state.cards = parsed.cards || [];
+    }
+  } catch (e) { console.error(e); }
+}
+
+// ===== ユーティリティ =====
+function fmt(n) { return '¥' + Math.round(n).toLocaleString('ja-JP'); }
+function today() { return new Date().toISOString().split('T')[0]; }
+function thisMonth() { return new Date().toISOString().slice(0,7); }
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ===== タブ切り替え =====
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'analysis') renderAnalysis();
+  if (name === 'payment') renderPayments();
+  if (name === 'record') renderFullList();
+}
+
+// ===== クイック入力 =====
+function quickAdd() {
+  const amount = parseFloat(document.getElementById('quickAmount').value);
+  const category = document.getElementById('quickCategory').value;
+  if (!amount || amount <= 0) { toast('金額を入力してね'); return; }
+  state.records.push({
+    id: Date.now(),
+    date: today(),
+    type: 'expense',
+    amount,
+    category,
+    memo: ''
+  });
+  save();
+  document.getElementById('quickAmount').value = '';
+  render();
+  toast('記録しました ✓');
+}
+
+// ===== 詳細記録 =====
+function addRecord() {
+  const date = document.getElementById('recordDate').value || today();
+  const type = document.getElementById('recordType').value;
+  const amount = parseFloat(document.getElementById('recordAmount').value);
+  const category = document.getElementById('recordCategory').value;
+  const memo = document.getElementById('recordMemo').value;
+  if (!amount || amount <= 0) { toast('金額を入力してね'); return; }
+  state.records.push({ id: Date.now(), date, type, amount, category, memo });
+  save();
+  document.getElementById('recordAmount').value = '';
+  document.getElementById('recordMemo').value = '';
+  render();
+  toast('記録しました ✓');
+}
+
+function deleteRecord(id) {
+  if (!confirm('この記録を削除しますか？')) return;
+  state.records = state.records.filter(r => r.id !== id);
+  save();
+  render();
+  renderFullList();
+  toast('削除しました');
+}
+
+// ===== 設定 =====
+function loadSettingsForm() {
+  document.getElementById('settingIncome').value = state.settings.income || '';
+  document.getElementById('settingBalance').value = state.settings.balance || '';
+  document.getElementById('settingFixedCost').value = state.settings.fixedCost || '';
+  document.getElementById('settingBudget').value = state.settings.budget || '';
+}
+function saveSettings() {
+  state.settings.income = parseFloat(document.getElementById('settingIncome').value) || 0;
+  state.settings.balance = parseFloat(document.getElementById('settingBalance').value) || 0;
+  state.settings.fixedCost = parseFloat(document.getElementById('settingFixedCost').value) || 0;
+  state.settings.budget = parseFloat(document.getElementById('settingBudget').value) || 0;
+  save();
+  render();
+  toast('保存しました ✓');
+}
+
+// ===== レンダリング =====
+function render() {
+  const month = thisMonth();
+  const monthRecords = state.records.filter(r => r.date.startsWith(month));
+  const monthIncome = monthRecords.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0) + (state.settings.income || 0);
+  const monthExpense = monthRecords.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0) + (state.settings.fixedCost || 0);
+  const totalIncome = state.records.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0);
+  const totalExpense = state.records.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
+  const balance = (state.settings.balance || 0) + totalIncome - totalExpense;
+
+  document.getElementById('currentBalance').textContent = fmt(balance);
+  document.getElementById('monthIncome').textContent = fmt(monthIncome);
+  document.getElementById('monthExpense').textContent = fmt(monthExpense);
+
+  // 予算進捗
+  const budget = state.settings.budget || 0;
+  const monthExpenseOnly = monthRecords.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
+  const pct = budget > 0 ? Math.min(100, (monthExpenseOnly / budget) * 100) : 0;
+  document.getElementById('budgetPercent').textContent = Math.round(pct) + '%';
+  const bar = document.getElementById('budgetBar');
+  bar.style.width = pct + '%';
+  bar.className = 'progress-fill' + (pct >= 100 ? ' danger' : pct >= 80 ? ' warning' : '');
+
+  // 最近の記録
+  const recent = [...state.records].sort((a,b) => b.id - a.id).slice(0, 5);
+  document.getElementById('recentList').innerHTML = recent.length
+    ? recent.map(renderItem).join('')
+    : '<div class="empty">まだ記録がありません</div>';
+}
+
+function renderItem(r) {
+  return `<div class="history-item">
+    <div class="history-info">
+      <div class="history-category">${r.category} ${r.memo ? '・' + r.memo : ''}</div>
+      <div class="history-meta">${r.date}</div>
+    </div>
+    <div class="history-amount ${r.type === 'income' ? 'income' : ''}">${r.type === 'income' ? '+' : '-'}${fmt(r.amount)}</div>
+    <button class="history-delete" onclick="deleteRecord(${r.id})">×</button>
+  </div>`;
+}
+
+function renderFullList() {
+  const all = [...state.records].sort((a,b) => b.id - a.id);
+  document.getElementById('fullList').innerHTML = all.length
+    ? all.map(renderItem).join('')
+    : '<div class="empty">まだ記録がありません</div>';
+}
+
+function renderAnalysis() {
+  const month = thisMonth();
+  const monthRecords = state.records.filter(r => r.date.startsWith(month) && r.type === 'expense');
+  const byCat = {};
+  monthRecords.forEach(r => { byCat[r.category] = (byCat[r.category] || 0) + r.amount; });
+  const sorted = Object.entries(byCat).sort((a,b) => b[1] - a[1]);
+  const total = sorted.reduce((s, [,v]) => s + v, 0);
+  const colors = ['#f4d03f', '#e74c3c', '#3498db', '#27ae60', '#9b59b6', '#e67e22', '#1abc9c'];
+  document.getElementById('categoryAnalysis').innerHTML = sorted.length
+    ? sorted.map(([cat, val], i) => {
+      const pct = total > 0 ? (val / total) * 100 : 0;
+      return `<div class="category-bar">
+        <div class="category-bar-header">
+          <span>${cat}</span><span>${fmt(val)} (${pct.toFixed(0)}%)</span>
+        </div>
+        <div class="category-bar-bg">
+          <div class="category-bar-fill" style="width:${pct}%; background:${colors[i % colors.length]}"></div>
+        </div>
+      </div>`;
+    }).join('')
+    : '<div class="empty">今月の支出記録がありません</div>';
+
+  // 月別推移
+  const months = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push(d.toISOString().slice(0,7));
+  }
+  const trendData = months.map(m => {
+    const exp = state.records.filter(r => r.date.startsWith(m) && r.type === 'expense').reduce((s,r) => s + r.amount, 0);
+    return { month: m.slice(5) + '月', value: exp };
+  });
+  const maxVal = Math.max(...trendData.map(t => t.value), 1);
+  document.getElementById('monthlyTrend').innerHTML = trendData.map(t => {
+    const pct = (t.value / maxVal) * 100;
+    return `<div class="category-bar">
+      <div class="category-bar-header">
+        <span>${t.month}</span><span>${fmt(t.value)}</span>
+      </div>
+      <div class="category-bar-bg">
+        <div class="category-bar-fill" style="width:${pct}%; background:linear-gradient(90deg, #3498db, #f4d03f)"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPayments() {
+  const today = new Date();
+  if (!state.cards || state.cards.length === 0) {
+    document.getElementById('paymentSchedule').innerHTML = '<div class="empty">下のフォームからカードを追加してください</div>';
+    return;
+  }
+  const colors = ['#27ae60', '#3498db', '#e74c3c', '#9b59b6', '#e67e22', '#1abc9c'];
+  document.getElementById('paymentSchedule').innerHTML = state.cards.map((c, i) => {
+    const isPast = today.getDate() > c.day;
+    return `<div class="payment-card ${isPast ? 'past' : 'upcoming'}">
+      <div class="payment-date">${c.day}</div>
+      <div class="payment-info">
+        <div class="payment-name">${c.name}</div>
+        <div class="payment-due">${isPast ? '今月分支払い済み' : '今月支払日'}</div>
+      </div>
+      <button class="history-delete" onclick="deleteCard(${c.id})">×</button>
+    </div>`;
+  }).join('');
+}
+
+function addCard() {
+  const name = document.getElementById('newCardName').value.trim();
+  const day = parseInt(document.getElementById('newCardDay').value);
+  if (!name) { toast('カード名を入力してね'); return; }
+  if (!day || day < 1 || day > 31) { toast('支払日は1〜31で入力'); return; }
+  state.cards.push({ id: Date.now(), name, day });
+  save();
+  document.getElementById('newCardName').value = '';
+  document.getElementById('newCardDay').value = '';
+  renderPayments();
+  toast('カードを追加しました ✓');
+}
+
+function deleteCard(id) {
+  if (!confirm('このカードを削除しますか？')) return;
+  state.cards = state.cards.filter(c => c.id !== id);
+  save();
+  renderPayments();
+  toast('削除しました');
+}
+
+// ===== データ管理 =====
+function exportData() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `家計管理_バックアップ_${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('エクスポート完了 ✓');
+}
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (confirm('現在のデータを上書きします。よろしいですか？')) {
+        state = { ...state, ...data };
+        save();
+        loadSettingsForm();
+        render();
+        toast('インポート完了 ✓');
+      }
+    } catch (err) {
+      alert('ファイル読み込みエラー');
+    }
+  };
+  reader.readAsText(file);
+}
+function resetData() {
+  if (!confirm('すべてのデータを削除します。本当によろしいですか？')) return;
+  if (!confirm('もう一度確認：本当に全削除しますか？')) return;
+  localStorage.removeItem('kakei_universal_v2');
+  state = { settings: { ...DEFAULT_SETTINGS }, records: [], cards: [], installed: false };
+  save();
+  loadSettingsForm();
+  render();
+  toast('リセット完了');
+}
+
+// ===== ホーム画面追加 =====
+function detectDevice() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  return 'desktop';
+}
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function showInstallGuide() {
+  const device = detectDevice();
+  let html = '';
+  if (device === 'ios') {
+    html = `<ol class="step-list">
+      <li><b>Safariで</b>このページを開いていることを確認</li>
+      <li>画面下の <b>共有ボタン（□に↑のマーク）</b> をタップ</li>
+      <li>メニューを<b>下にスクロール</b>して<b>「ホーム画面に追加」</b>をタップ</li>
+      <li>右上の<b>「追加」</b>をタップ</li>
+      <li>ホーム画面に💰アイコンが表示されたら完成！</li>
+    </ol>
+    <p style="margin-top: 12px; font-size: 12px; color: var(--text-soft);">※Chromeでは追加できません。必ずSafariでお試しください。</p>`;
+  } else if (device === 'android') {
+    html = `<ol class="step-list">
+      <li><b>Chromeで</b>このページを開いていることを確認</li>
+      <li>右上の <b>メニュー（︙）</b> をタップ</li>
+      <li><b>「ホーム画面に追加」</b>または<b>「アプリをインストール」</b>をタップ</li>
+      <li><b>「追加」</b>をタップ</li>
+      <li>ホーム画面に💰アイコンが表示されたら完成！</li>
+    </ol>`;
+  } else {
+    html = `<ol class="step-list">
+      <li>このアプリはスマホで使うのがおすすめです</li>
+      <li>iPhoneなら「Safari」、Androidなら「Chrome」で開いてください</li>
+      <li>ブラウザの共有メニューから「ホーム画面に追加」を選択</li>
+    </ol>`;
+  }
+  document.getElementById('guideContent').innerHTML = html;
+  document.getElementById('installModal').classList.add('show');
+}
+function closeModal() { document.getElementById('installModal').classList.remove('show'); }
+function hideBanner() {
+  document.getElementById('installBanner').classList.add('hidden');
+  state.installed = true;
+  save();
+}
+
+// ===== 初期化 =====
+load();
+loadSettingsForm();
+document.getElementById('recordDate').value = today();
+render();
+
+// バナー表示判定
+if (isStandalone() || state.installed) {
+  document.getElementById('installBanner').classList.add('hidden');
+}
+document.getElementById('installBanner').addEventListener('click', showInstallGuide);
+</script>
+</body>
+</html>
